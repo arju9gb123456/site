@@ -12,7 +12,8 @@ Plain HTML, CSS and JavaScript. No build step.
 | What | Where |
 | --- | --- |
 | WhatsApp number | `WHATSAPP` at the top of `assets/js/site.js`. Then find `916260993724` and `62609 93724` in the HTML files |
-| Items | `catalogue.html`: copy one `<li class="item">` and give it a new `data-id` and `data-name` |
+| Help email | Find `digibunle@gmail.com` in the HTML files and `assets/js/site.js` |
+| Items and prices | The category page and `pricing.html`: change the price text and `data-price` together. Suggested bundles are in `index.html` |
 | Suggested bundles on the home page | `index.html`: the `<ul class="picks">` lists |
 | Colours, fonts, spacing | `assets/css/tokens.css` |
 
@@ -20,4 +21,4 @@ Plain HTML, CSS and JavaScript. No build step.
 
 Import the repo in Vercel, choose framework "Other" and leave the build command empty.
 
-Made by Arjun Ahirwar
+Made by DigiBundle
