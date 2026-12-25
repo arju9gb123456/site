@@ -1,0 +1,162 @@
+{
+ "business-website": {
+  "name": "Business website",
+  "price": 18000,
+  "quote": true
+ },
+ "online-store": {
+  "name": "Online store",
+  "price": 45000,
+  "quote": true
+ },
+ "web-app": {
+  "name": "Custom web app",
+  "price": 120000,
+  "quote": true
+ },
+ "redesign": {
+  "name": "Website redesign",
+  "price": 12000,
+  "quote": true
+ },
+ "hosting-setup": {
+  "name": "Domain and hosting setup",
+  "price": 3000,
+  "quote": true
+ },
+ "maintenance": {
+  "name": "Website maintenance",
+  "price": 12000,
+  "quote": true
+ },
+ "store-db": {
+  "name": "Store database",
+  "price": 12000
+ },
+ "crm-db": {
+  "name": "CRM database",
+  "price": 10000
+ },
+ "booking-db": {
+  "name": "Booking database",
+  "price": 8000
+ },
+ "school-db": {
+  "name": "School and college database",
+  "price": 15000
+ },
+ "inventory-db": {
+  "name": "Inventory database",
+  "price": 12000
+ },
+ "db-migration": {
+  "name": "Database setup and migration",
+  "price": 15000,
+  "quote": true
+ },
+ "login-api": {
+  "name": "Login and OTP API",
+  "price": 8000
+ },
+ "payment-api": {
+  "name": "Payment gateway API",
+  "price": 8000
+ },
+ "whatsapp-api": {
+  "name": "WhatsApp message API",
+  "price": 8000
+ },
+ "sms-api": {
+  "name": "SMS API",
+  "price": 8000
+ },
+ "email-api": {
+  "name": "Email API",
+  "price": 8000
+ },
+ "invoice-api": {
+  "name": "GST invoice API",
+  "price": 8000
+ },
+ "gst-api": {
+  "name": "GST number check API",
+  "price": 8000
+ },
+ "kyc-api": {
+  "name": "PAN and bank check API",
+  "price": 8000
+ },
+ "shipping-api": {
+  "name": "Courier and tracking API",
+  "price": 8000
+ },
+ "maps-api": {
+  "name": "Maps and location API",
+  "price": 8000
+ },
+ "ai-api": {
+  "name": "AI chat API",
+  "price": 8000
+ },
+ "upload-api": {
+  "name": "File upload API",
+  "price": 8000
+ },
+ "accounts-api": {
+  "name": "Tally and accounts API",
+  "price": 8000
+ },
+ "custom-api": {
+  "name": "Custom API",
+  "price": 8000,
+  "quote": true
+ },
+ "restaurant-template": {
+  "name": "Restaurant template",
+  "price": 4000
+ },
+ "clinic-template": {
+  "name": "Clinic template",
+  "price": 4500
+ },
+ "college-template": {
+  "name": "School and college template",
+  "price": 5000
+ },
+ "salon-template": {
+  "name": "Salon template",
+  "price": 3500
+ },
+ "portfolio-template": {
+  "name": "Portfolio template",
+  "price": 3000
+ },
+ "dashboard-template": {
+  "name": "Admin dashboard template",
+  "price": 6000
+ },
+ "chat-plugin": {
+  "name": "WhatsApp chat button",
+  "price": 1500
+ },
+ "enquiry-plugin": {
+  "name": "Enquiry form",
+  "price": 2500
+ },
+ "invoice-plugin": {
+  "name": "GST invoice plugin",
+  "price": 5000
+ },
+ "booking-plugin": {
+  "name": "Booking calendar",
+  "price": 6000
+ },
+ "offer-plugin": {
+  "name": "Offer banner",
+  "price": 1500
+ },
+ "export-plugin": {
+  "name": "Excel export",
+  "price": 2500
+ }
+}
