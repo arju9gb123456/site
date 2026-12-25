@@ -42,7 +42,7 @@ module.exports = async (req, res) => {
 
   // Razorpay keeps up to 256 characters in each note, so the item list is split.
   const notes = { name, email, note };
-  const list = items.join(', ');
+  const list = items.join(',');
   for (let i = 0; i * 250 < list.length; i++) notes[`items_${i + 1}`] = list.slice(i * 250, (i + 1) * 250);
 
   try {

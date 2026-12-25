@@ -33,10 +33,10 @@
 <label for="ce">Email for delivery</label><input id="ce" name="email" type="email" autocomplete="email" required maxlength="120">
 <label for="cd">Notes for us (optional)</label><textarea id="cd" name="note" rows="4" maxlength="240"></textarea>
 <p class="form__err" role="alert"></p>
-<p class="pay__msg" data-paymsg aria-live="polite">Checking payment options.</p>
-<div class="row"><button class="key key--primary" type="submit" value="pay" data-pay hidden>Pay</button><button class="key" type="submit" value="mail" data-mail>Send order by email</button><button class="key" type="button" data-copy>Copy order</button></div>
+<div class="paybox"><p class="paybox__h"><strong>Pay online</strong><span data-paystate>Opening soon</span></p><p>UPI, card and net banking</p><p class="pay__msg" data-paymsg aria-live="polite">Checking payment options.</p><button class="key key--primary" type="submit" value="pay" data-pay disabled>Pay online</button></div>
+<div class="row"><button class="key" type="submit" value="mail" data-mail>Send order by email</button><button class="key" type="submit" value="invoice" data-proforma>Get proforma invoice</button><button class="key" type="button" data-copy>Copy order</button></div>
 <p class="note">By ordering you accept the <a href="terms.html">terms</a>, <a href="refund.html">refund policy</a> and <a href="delivery.html">delivery policy</a>.</p></form>
-<div class="done" data-done hidden tabindex="-1"><h2>Payment received</h2><p class="lead">Keep this payment number. We write to your email with the delivery date.</p><p class="contact__num" data-payid></p></div></div>
+<div class="done" data-done hidden tabindex="-1"><h2>Payment received</h2><p class="lead">Keep this payment number. We write to your email with the delivery date.</p><p class="contact__num" data-payid></p><p class="row" style="margin-top:var(--space-lg)"><a class="key key--primary" href="invoice.html" data-getinv hidden>Open your invoice</a></p></div></div>
 <aside class="slip slip--side" id="order" aria-labelledby="h-o"><p class="slip__head"><strong id="h-o">Your order</strong><span class="num" data-n>0 items</span></p>
 <p class="slip__empty" data-empty>Your bundle is empty. <a href="pricing.html">Choose items</a> first.</p>
 <ul class="mine" data-order></ul><div data-end hidden><p class="sum"><span>Fixed-price items</span><b class="num" data-now></b></p><p class="slip__empty" data-later hidden></p></div></aside></div>

@@ -192,9 +192,9 @@ if (pay) {
     $('[data-now]').textContent = inr(now);
     $('[data-later]').hidden = !later.length;
     $('[data-later]').textContent = `${count(later.length)} marked From: we confirm the final price by email first.`;
-    btn.hidden = !via || !now; btn.textContent = `Pay ${inr(now)}`;
-    $('[data-mail]').disabled = $('[data-copy]', pay).disabled = !list.length;
-    say(!list.length ? 'Add items to continue.' : !via ? 'Send us the order by email. We confirm the price and send the payment details.' : !now ? 'These items need a final price first. Send the order by email.' : later.length ? 'Pay for the fixed-price items now. Send the full order by email for the rest.' : via === 'youpi' ? 'Pay by UPI. We check every payment in our bank before we confirm your order.' : 'Pay by UPI, card or net banking through Razorpay.');
+    btn.disabled = !via || !now; btn.textContent = via && now ? `Pay ${inr(now)}` : 'Pay online'; $('[data-paystate]').textContent = via ? 'Open' : 'Opening soon';
+    $('[data-mail]').disabled = $('[data-proforma]').disabled = $('[data-copy]', pay).disabled = !list.length;
+    say(!list.length ? 'Add items to continue.' : !via ? 'Online payment is not open yet. Send the order by email and we reply with the price and payment details.' : !now ? 'These items need a final price first. Send the order by email.' : later.length ? 'Pay for the fixed-price items now. Send the full order by email for the rest.' : via === 'youpi' ? 'Pay by UPI. We check every payment in our bank before we confirm your order.' : 'Pay by UPI, card or net banking through Razorpay.');
   };
   const text = () => {
     const d = new FormData(pay);
@@ -203,6 +203,13 @@ if (pay) {
   const ok = () => check(pay, 'Add your name and a correct email address first.');
   const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
   const script = () => window.Razorpay ? Promise.resolve() : new Promise((yes, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = yes; s.onerror = () => { s.remove(); no(new Error()); }; document.head.append(s); });
+  const keep = (d) => { try { sessionStorage.setItem('digibundle.invoice', JSON.stringify(d)); return true; } catch { return false; } };
+  const proforma = () => {
+    const d = new FormData(pay), now = new Date(), two = (n) => String(n).padStart(2, '0');
+    const number = `PI-${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
+    if (keep({ type: 'proforma', number, date: now.toISOString(), name: d.get('name').trim(), email: d.get('email').trim(), note: d.get('note').trim(), items: all().map((x) => ({ name: x.name, qty: 1, price: x.price, from: x.from })) })) location.href = 'invoice.html';
+    else say('Your browser blocked the invoice page. Send the order by email.');
+  };
   const start = async () => {
     const d = new FormData(pay), who = { name: d.get('name').trim(), email: d.get('email').trim() }, ids = fixed().map((x) => x.id);
     btn.disabled = true; say('Opening the payment page.');
@@ -216,7 +223,8 @@ if (pay) {
           const id = r.razorpay_payment_id;
           say('Confirming your payment.');
           try {
-            await post('api/verify', r);
+            const { invoice } = await post('api/verify', r);
+            if (invoice) { keep({ type: 'invoice', paid: true, ...invoice }); $('[data-getinv]').hidden = false; }
             ids.forEach((i) => delete bundle[i]); save(); show();
             pay.hidden = true; $('[data-payid]').textContent = id; const done = $('[data-done]'); done.hidden = false; done.focus();
           } catch { say(`We could not confirm payment ${id} yet. Do not pay again. Email us this number.`); }
@@ -225,7 +233,7 @@ if (pay) {
       box.open();
     } catch (e) { btn.disabled = false; say(e.message || 'The payment window did not open. Try again, or send the order by email.'); }
   };
-  pay.addEventListener('submit', (e) => { e.preventDefault(); if (!all().length || !ok()) return; if (e.submitter?.value === 'pay' && via) start(); else location.href = mailLink('DigiBundle order', text()); });
+  pay.addEventListener('submit', (e) => { e.preventDefault(); if (!all().length || !ok()) return; if (e.submitter?.value === 'pay' && via) start(); else if (e.submitter?.value === 'invoice') proforma(); else location.href = mailLink('DigiBundle order', text()); });
   $('[data-copy]', pay).onclick = (e) => { if (ok()) copy(e.currentTarget, text()); };
   const back = new URLSearchParams(location.search).get('order');
   if (back && /^DB-[A-Z0-9-]{6,40}$/.test(back)) {
@@ -235,6 +243,18 @@ if (pay) {
   }
   show();
   fetch('api/config').then((r) => r.ok ? r.json() : {}).then((c) => { via = c.via || ''; key = c.key || ''; show(); }).catch(() => {});
+}
+
+/* Invoice page */
+const sheet = $('[data-invoice]');
+if (sheet && typeof DigiInvoice === 'object') {
+  let d = null;
+  try { d = JSON.parse(sessionStorage.getItem('digibundle.invoice')); } catch {}
+  if (d?.items?.length) {
+    sheet.innerHTML = DigiInvoice.html(d, 'assets/logo/digibundle-logo.svg');
+    document.title = `${d.number} DigiBundle`;
+    const b = $('[data-print]'); b.hidden = false; b.onclick = () => print();
+  }
 }
 
 /* One quiet reveal */
