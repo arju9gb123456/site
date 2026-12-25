@@ -1,5 +1,5 @@
 /* DigiBundle. Change the help email here and in the HTML files. */
-const EMAIL = 'digibunle@gmail.com';
+const EMAIL = 'digibundle@gmail.com';
 const KEY = 'digibundle.v2';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript. No build step.
 
 | What | Where |
 | --- | --- |
-| Help email | Find `digibunle@gmail.com` in the HTML files and `assets/js/site.js` |
+| Help email | Find `digibundle@gmail.com` in the HTML files and `assets/js/site.js` |
 | Items and prices | The category page and `pricing.html`: change the price text, `data-price` and `assets/data/prices.json` together. Suggested bundles are in `index.html` |
 | Suggested bundles on the home page | `index.html`: the `<ul class="picks">` lists |
 | Colours, fonts, spacing | `assets/css/tokens.css` |
