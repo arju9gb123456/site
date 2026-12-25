@@ -177,7 +177,7 @@ addEventListener('input', (e) => { if (e.target.matches('[aria-invalid]') && e.t
 const pay = $('[data-checkout]');
 if (pay) {
   const btn = $('[data-pay]'), msg = $('[data-paymsg]'), say = (t) => { msg.textContent = t; };
-  let key = '';
+  let key = '', via = '';
   const all = () => Object.entries(bundle).map(([id, x]) => ({ id, ...x }));
   const fixed = () => all().filter((x) => !x.from), quoted = () => all().filter((x) => x.from);
   const show = () => {
@@ -192,9 +192,9 @@ if (pay) {
     $('[data-now]').textContent = inr(now);
     $('[data-later]').hidden = !later.length;
     $('[data-later]').textContent = `${count(later.length)} marked From: we confirm the final price by email first.`;
-    btn.hidden = !key || !now; btn.textContent = `Pay ${inr(now)}`;
+    btn.hidden = !via || !now; btn.textContent = `Pay ${inr(now)}`;
     $('[data-mail]').disabled = $('[data-copy]', pay).disabled = !list.length;
-    say(!list.length ? 'Add items to continue.' : !key ? 'Send us the order by email. We confirm the price and send the payment details.' : !now ? 'These items need a final price first. Send the order by email.' : later.length ? 'Pay for the fixed-price items now. Send the full order by email for the rest.' : 'Pay by UPI, card or net banking through Razorpay.');
+    say(!list.length ? 'Add items to continue.' : !via ? 'Send us the order by email. We confirm the price and send the payment details.' : !now ? 'These items need a final price first. Send the order by email.' : later.length ? 'Pay for the fixed-price items now. Send the full order by email for the rest.' : via === 'youpi' ? 'Pay by UPI. We check every payment in our bank before we confirm your order.' : 'Pay by UPI, card or net banking through Razorpay.');
   };
   const text = () => {
     const d = new FormData(pay);
@@ -205,8 +205,9 @@ if (pay) {
   const script = () => window.Razorpay ? Promise.resolve() : new Promise((yes, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = yes; s.onerror = () => { s.remove(); no(new Error()); }; document.head.append(s); });
   const start = async () => {
     const d = new FormData(pay), who = { name: d.get('name').trim(), email: d.get('email').trim() }, ids = fixed().map((x) => x.id);
-    btn.disabled = true; say('Opening the payment window.');
+    btn.disabled = true; say('Opening the payment page.');
     try {
+      if (via === 'youpi') { location.href = (await post('api/order', { ...who, note: d.get('note').trim(), items: ids })).url; return; }
       const [order] = await Promise.all([post('api/order', { ...who, note: d.get('note').trim(), items: ids }), script()]);
       const box = new window.Razorpay({
         key, order_id: order.id, amount: order.amount, currency: 'INR', name: 'DigiBundle', description: count(ids.length), prefill: who, theme: { color: '#0062d6' },
@@ -224,10 +225,16 @@ if (pay) {
       box.open();
     } catch (e) { btn.disabled = false; say(e.message || 'The payment window did not open. Try again, or send the order by email.'); }
   };
-  pay.addEventListener('submit', (e) => { e.preventDefault(); if (!all().length || !ok()) return; if (e.submitter?.value === 'pay' && key) start(); else location.href = mailLink('DigiBundle order', text()); });
+  pay.addEventListener('submit', (e) => { e.preventDefault(); if (!all().length || !ok()) return; if (e.submitter?.value === 'pay' && via) start(); else location.href = mailLink('DigiBundle order', text()); });
   $('[data-copy]', pay).onclick = (e) => { if (ok()) copy(e.currentTarget, text()); };
+  const back = new URLSearchParams(location.search).get('order');
+  if (back && /^DB-[A-Z0-9-]{6,40}$/.test(back)) {
+    const done = $('[data-done]');
+    $('h2', done).textContent = 'We are checking your payment'; $('.lead', done).textContent = 'If you paid and gave the UTR, we match it in our bank and write to your email. If you did not finish, pay again below. Keep this order number.';
+    $('[data-payid]').textContent = back; done.hidden = false; pay.before(done); done.style.marginBottom = 'var(--space-2xl)';
+  }
   show();
-  fetch('api/config').then((r) => r.ok ? r.json() : {}).then((c) => { key = c.key || ''; show(); }).catch(() => {});
+  fetch('api/config').then((r) => r.ok ? r.json() : {}).then((c) => { via = c.via || ''; key = c.key || ''; show(); }).catch(() => {});
 }
 
 /* One quiet reveal */

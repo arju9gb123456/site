@@ -16,6 +16,18 @@ Plain HTML, CSS and JavaScript. No build step.
 | Suggested bundles on the home page | `index.html`: the `<ul class="picks">` lists |
 | Colours, fonts, spacing | `assets/css/tokens.css` |
 
+## Online payment (YouPI PG)
+
+YouPI PG (https://github.com/youpi-pg/YouPI-PG) runs on its own server. This site only talks to it. None of its code is copied here.
+
+1. Host YouPI on a server that stays on and keeps its disk (a small VPS). Set the UPI ID and business name in its admin panel, and link WhatsApp for the login code.
+2. In the YouPI `.env`, set `YOUPI_ALLOWED_RETURN_ORIGINS` to this site's address and `YOUPI_ALLOWED_ORIGINS` to the checkout address. Set your own `DEFAULT_TRUST_BADGE_TEXT` and sub-banner text, because its default text claims "500+ orders last month".
+3. In the YouPI admin, set the webhook to `https://YOUR-SITE/api/youpi-webhook`.
+4. In Vercel, add `YOUPI_API_URL`, `YOUPI_MERCHANT_ID`, `YOUPI_MERCHANT_KEY`, `YOUPI_WEBHOOK_SECRET` and `RESEND_API_KEY` (order emails). Redeploy.
+
+A UTR is only the customer's word. Deliver only after you see the money in the bank.
+YouPI calls itself experimental and not approved by NPCI or any bank. If its settings are absent, the site uses Razorpay.
+
 ## Online payment (Razorpay)
 
 Payment needs a server, so it works on Vercel and not on GitHub Pages.

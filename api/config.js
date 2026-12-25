@@ -1,6 +1,8 @@
-// Tells the checkout page whether online payment is open. The key ID is public; the secret never leaves the server.
+// Tells the checkout page which gateway is open. Secrets never leave the server.
+const gateway = require('./_gateway');
+
 module.exports = (req, res) => {
-  const { RAZORPAY_KEY_ID: id, RAZORPAY_KEY_SECRET: secret } = process.env;
+  const via = gateway();
   res.setHeader('Cache-Control', 'no-store');
-  res.status(200).json(id && secret ? { key: id } : {});
+  res.status(200).json(via === 'razorpay' ? { via, key: process.env.RAZORPAY_KEY_ID } : { via });
 };
