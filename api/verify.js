@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
     const ids = Object.keys(n).filter((k) => /^items_\d+$/.test(k)).sort((a, z) => a.slice(6) - z.slice(6)).map((k) => n[k]).join('').split(',');
     const items = ids.filter((i) => Object.hasOwn(prices, i)).map((i) => ({ name: prices[i].name, qty: 1, price: prices[i].price }));
     // A price changed since the order would make the lines wrong, so the total must match what was charged.
-    if (r.ok && o.status === 'paid' && items.length === ids.length && items.reduce((t, i) => t + i.price, 0) * 100 === o.amount) invoice = { number: `INV-${order.replace(/^order_/, '')}`, date: new Date(o.created_at * 1000).toISOString(), name: n.name, email: n.email, ref: payment, items };
+    if (r.ok && o.status === 'paid' && items.length === ids.length && items.reduce((t, i) => t + i.price, 0) * 100 === o.amount) invoice = { number: `INV-${order.replace(/^order_/, '')}`, date: new Date(o.created_at * 1000).toISOString(), name: n.name, email: n.email, gstin: n.gstin || '', ref: payment, items };
   } catch { /* the payment is genuine; the invoice can follow by email */ }
   res.status(200).json({ ok: true, invoice });
 };

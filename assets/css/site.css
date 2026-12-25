@@ -213,3 +213,4 @@ details { border-bottom: var(--rule-hair) solid var(--color-rule-2); } .menu { b
 @media (max-width: 40rem) { .slip { padding: var(--space-md); } .picks label { grid-template-columns: 24px 64px minmax(0, 1fr) auto; } .picks__name { font-size: var(--text-md); } .demo__note { margin-left: 0; } }
 @media (max-width: 23rem) { .top__bundle { display: none; } .menu { margin-left: auto; } }
 @media (max-width: 40rem) { .tgrid, .schema, .tries { grid-template-columns: minmax(0, 1fr); } .top .brand { font-size: var(--text-lg); } .top .mark { width: 30px; height: 34px; } .top__in { min-height: 72px; } .facts div { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); } .tw tbody th { width: 34%; } }
+@media (max-width: 40rem) { [data-checkout] .two { grid-template-columns: minmax(0, 1fr); gap: 0; } }

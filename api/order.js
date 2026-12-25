@@ -14,6 +14,7 @@ module.exports = async (req, res) => {
   try { body = req.body || {}; } catch { return res.status(400).json({ error: 'The order could not be read.' }); }
   const clean = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
   const name = clean(body.name, 80), email = clean(body.email, 120), note = clean(body.note, 240);
+  const gstin = /^\d{2}[A-Z0-9]{13}$/.test(body.gstin) ? body.gstin : '', state = /^\d{2}$/.test(body.state) ? body.state : '';
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Add your name and a correct email address.' });
 
   const items = Array.isArray(body.items) ? [...new Set(body.items)] : [];
@@ -30,7 +31,7 @@ module.exports = async (req, res) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Merchant-Id': process.env.YOUPI_MERCHANT_ID, 'X-Merchant-Key': process.env.YOUPI_MERCHANT_KEY, 'Idempotency-Key': order },
         // MANUAL_UPI: the customer gives the UTR and a person checks the bank. Nothing is confirmed from an SMS.
-        body: JSON.stringify({ orderId: order, amount: rupees.toFixed(2), currency: 'INR', method: 'MANUAL_UPI', returnUrl: `${scheme}://${host}/checkout.html?order=${order}`, metadata: { name, email, note, items: items.map((i) => prices[i].name).join(', ') } })
+        body: JSON.stringify({ orderId: order, amount: rupees.toFixed(2), currency: 'INR', method: 'MANUAL_UPI', returnUrl: `${scheme}://${host}/checkout.html?order=${order}`, metadata: { name, email, gstin, state, note, items: items.map((i) => prices[i].name).join(', ') } })
       });
       const pay = await r.json();
       if (!r.ok || !/^https?:\/\//.test(pay.checkoutUrl || '')) { console.error('YouPI payment failed', r.status, pay.code || pay.error); throw new Error(); }
@@ -41,7 +42,7 @@ module.exports = async (req, res) => {
   }
 
   // Razorpay keeps up to 256 characters in each note, so the item list is split.
-  const notes = { name, email, note };
+  const notes = { name, email, gstin, state, note };
   const list = items.join(',');
   for (let i = 0; i * 250 < list.length; i++) notes[`items_${i + 1}`] = list.slice(i * 250, (i + 1) * 250);
 

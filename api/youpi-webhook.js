@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
   const text = [
     event === 'MANUAL_REVIEW' ? 'A customer says they have paid. CHECK YOUR BANK before you deliver.' : `Payment update: ${event}. Check your bank before you deliver.`,
     '', `Order: ${p.orderId}`, `Amount: Rs ${p.amount}`, `UPI reference (UTR): ${p.utr || 'not given'}`,
-    `Name: ${m.name || ''}`, `Email: ${m.email || ''}`, `Items: ${m.items || ''}`, `Notes: ${m.note || ''}`,
+    `Name: ${m.name || ''}`, `Email: ${m.email || ''}`, `GST number: ${m.gstin || 'not given'}`, `State code: ${m.state || 'not given'}`, `Items: ${m.items || ''}`, `Notes: ${m.note || ''}`,
     '', 'In the bank, match the amount, the UTR and the date. Then reply to the customer.'
   ].join('\n');
   try {

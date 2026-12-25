@@ -1,5 +1,6 @@
 /* DigiBundle. Change the help email here and in the HTML files. */
 const EMAIL = 'digibundle@gmail.com';
+const GSTIN = ''; // your own GST number, shown in the footer when filled
 const KEY = 'digibundle.v2';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -12,6 +13,8 @@ const copy = async (btn, text) => {
 const count = (n) => `${n} ${n === 1 ? 'item' : 'items'}`;
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 const total = (list) => list.reduce((t, i) => t + i.price, 0);
+if (GSTIN) $$('[data-gst]').forEach((e) => { e.textContent = `, GSTIN ${GSTIN}`; e.hidden = false; });
+
 /* Saved bundle: { id: { name, price, from } }, kept in this browser only */
 let bundle = {};
 try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === 'object' && !Array.isArray(v)) bundle = v; } catch {}
@@ -198,24 +201,33 @@ if (pay) {
   };
   const text = () => {
     const d = new FormData(pay);
-    return `Order for DigiBundle\nName: ${d.get('name').trim()}\nEmail: ${d.get('email').trim()}\n\n${all().map((x, i) => `${i + 1}. ${x.name}, ${x.from ? 'from ' : ''}${inr(x.price)}`).join('\n')}\n\nEstimated total: ${inr(total(all()))}${d.get('note').trim() ? `\nNotes: ${d.get('note').trim()}` : ''}`;
+    return `Order for DigiBundle\nName: ${d.get('name').trim()}\nEmail: ${d.get('email').trim()}${state.value ? `\nState: ${state.selectedOptions[0].text}` : ''}${gst.value ? `\nGST number: ${gst.value}` : ''}\n\n${all().map((x, i) => `${i + 1}. ${x.name}, ${x.from ? 'from ' : ''}${inr(x.price)}`).join('\n')}\n\nEstimated total: ${inr(total(all()))}${d.get('note').trim() ? `\nNotes: ${d.get('note').trim()}` : ''}`;
   };
-  const ok = () => check(pay, 'Add your name and a correct email address first.');
+  const GST = typeof DigiInvoice === 'object' ? DigiInvoice : null, gst = $('#cg'), state = $('#cs');
+  if (GST) Object.entries(GST.STATES).sort((a, b) => a[1].localeCompare(b[1])).forEach(([c, n]) => state.append(new Option(n, c)));
+  gst.addEventListener('input', () => { gst.value = gst.value.toUpperCase().replace(/[^0-9A-Z]/g, ''); if (GST?.gstOk(gst.value)) state.value = gst.value.slice(0, 2); });
+  const ok = () => {
+    if (!check(pay, 'Add your name and a correct email address first.')) return false;
+    const bad = gst.value && GST && (!GST.gstOk(gst.value) || (state.value && state.value !== gst.value.slice(0, 2)));
+    gst.toggleAttribute('aria-invalid', !!bad);
+    if (bad) { $('.form__err', pay).textContent = GST.gstOk(gst.value) ? 'The GST number is from another state. Check the state.' : 'That GST number is not correct. Check it, or leave it empty.'; gst.focus(); }
+    return !bad;
+  };
   const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
   const script = () => window.Razorpay ? Promise.resolve() : new Promise((yes, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = yes; s.onerror = () => { s.remove(); no(new Error()); }; document.head.append(s); });
   const keep = (d) => { try { sessionStorage.setItem('digibundle.invoice', JSON.stringify(d)); return true; } catch { return false; } };
   const proforma = () => {
     const d = new FormData(pay), now = new Date(), two = (n) => String(n).padStart(2, '0');
     const number = `PI-${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
-    if (keep({ type: 'proforma', number, date: now.toISOString(), name: d.get('name').trim(), email: d.get('email').trim(), note: d.get('note').trim(), items: all().map((x) => ({ name: x.name, qty: 1, price: x.price, from: x.from })) })) location.href = 'invoice.html';
+    if (keep({ type: 'proforma', number, date: now.toISOString(), name: d.get('name').trim(), email: d.get('email').trim(), gstin: gst.value, state: state.value, note: d.get('note').trim(), items: all().map((x) => ({ name: x.name, qty: 1, price: x.price, from: x.from })) })) location.href = 'invoice.html';
     else say('Your browser blocked the invoice page. Send the order by email.');
   };
   const start = async () => {
     const d = new FormData(pay), who = { name: d.get('name').trim(), email: d.get('email').trim() }, ids = fixed().map((x) => x.id);
     btn.disabled = true; say('Opening the payment page.');
     try {
-      if (via === 'youpi') { location.href = (await post('api/order', { ...who, note: d.get('note').trim(), items: ids })).url; return; }
-      const [order] = await Promise.all([post('api/order', { ...who, note: d.get('note').trim(), items: ids }), script()]);
+      if (via === 'youpi') { location.href = (await post('api/order', { ...who, gstin: gst.value, state: state.value, note: d.get('note').trim(), items: ids })).url; return; }
+      const [order] = await Promise.all([post('api/order', { ...who, gstin: gst.value, state: state.value, note: d.get('note').trim(), items: ids }), script()]);
       const box = new window.Razorpay({
         key, order_id: order.id, amount: order.amount, currency: 'INR', name: 'DigiBundle', description: count(ids.length), prefill: who, theme: { color: '#0062d6' },
         modal: { ondismiss: () => { btn.disabled = false; say('Payment window closed. If money was taken, do not pay again. Email us first.'); } },
@@ -224,7 +236,7 @@ if (pay) {
           say('Confirming your payment.');
           try {
             const { invoice } = await post('api/verify', r);
-            if (invoice) { keep({ type: 'invoice', paid: true, ...invoice }); $('[data-getinv]').hidden = false; }
+            if (invoice) { keep({ type: 'invoice', paid: true, ...invoice, seller: { gstin: '' } }); $('[data-getinv]').hidden = false; }
             ids.forEach((i) => delete bundle[i]); save(); show();
             pay.hidden = true; $('[data-payid]').textContent = id; const done = $('[data-done]'); done.hidden = false; done.focus();
           } catch { say(`We could not confirm payment ${id} yet. Do not pay again. Email us this number.`); }

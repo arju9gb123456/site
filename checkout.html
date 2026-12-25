@@ -31,6 +31,7 @@
 <div class="container shop shop--pay"><div class="shop__main">
 <form class="form" data-checkout novalidate><label for="cn">Your name</label><input id="cn" name="name" autocomplete="name" required maxlength="80">
 <label for="ce">Email for delivery</label><input id="ce" name="email" type="email" autocomplete="email" required maxlength="120">
+<div class="two"><div><label for="cs">State (optional)</label><select id="cs" name="state" autocomplete="address-level1"><option value="">Choose your state</option></select></div><div><label for="cg">Your GST number (optional)</label><input id="cg" name="gstin" maxlength="15" autocapitalize="characters" autocomplete="off" spellcheck="false"></div></div>
 <label for="cd">Notes for us (optional)</label><textarea id="cd" name="note" rows="4" maxlength="240"></textarea>
 <p class="form__err" role="alert"></p>
 <div class="paybox"><p class="paybox__h"><strong>Pay online</strong><span data-paystate>Opening soon</span></p><p>UPI, card and net banking</p><p class="pay__msg" data-paymsg aria-live="polite">Checking payment options.</p><button class="key key--primary" type="submit" value="pay" data-pay disabled>Pay online</button></div>
@@ -50,8 +51,8 @@
 <nav aria-label="Policies"><h2>Policies</h2><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a><a href="delivery.html">Delivery</a></nav>
 <div><h2>Help</h2><a href="mailto:digibundle@gmail.com">Email us</a><a href="contact.html">Contact form</a></div>
 </div>
-<p class="foot__end"><span>© 2026 DigiBundle</span><strong>Made by DigiBundle</strong></p>
+<p class="foot__end"><span>© 2026 DigiBundle<span data-gst hidden></span></span><strong>Made by DigiBundle</strong></p>
 </div></footer>
-<script src="assets/js/site.js" defer></script>
+<script src="assets/js/invoice.js" defer></script><script src="assets/js/site.js" defer></script>
 </body>
 </html>

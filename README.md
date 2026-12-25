@@ -41,6 +41,14 @@ Prices charged come from `assets/data/prices.json`, not from the browser. Change
 
 ## Deploy
 
+## GST
+
+DigiBundle has no GST number yet, so `gstin` in `assets/js/invoice.js` is empty and no GST is charged.
+When you have your own number, put it in the invoice maker. Then add `gstin`, `legal` and `address` in `assets/js/invoice.js`, and `GSTIN` at the top of `assets/js/site.js` for the footer.
+SAC codes are in `assets/data/prices.json`. Ask your CA to confirm them.
+
+## Vercel
+
 Import the repo in Vercel, choose framework "Other" and leave the build command empty.
 
 Made by DigiBundle
