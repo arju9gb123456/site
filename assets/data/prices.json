@@ -112,7 +112,27 @@
   "sac": "998314"
  },
  "maps-api": {
-  "name": "Maps and location API",
+  "name": "Maps and distance API",
+  "price": 8000,
+  "sac": "998314"
+ },
+ "latlong-api": {
+  "name": "Latitude and longitude API",
+  "price": 8000,
+  "sac": "998314"
+ },
+ "live-location-api": {
+  "name": "Live location API",
+  "price": 8000,
+  "sac": "998314"
+ },
+ "geotag-api": {
+  "name": "Geotag photo API",
+  "price": 8000,
+  "sac": "998314"
+ },
+ "geofence-api": {
+  "name": "Area alert API",
   "price": 8000,
   "sac": "998314"
  },

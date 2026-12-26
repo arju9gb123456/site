@@ -159,6 +159,52 @@ if (tryIt('csv')) {
   };
 }
 
+/* Location demos: position and photo stay in this browser */
+const geoFail = (e) => (e?.code === 1 ? 'Location is blocked. Allow it for this site in your browser, then try again.' : e?.code === 3 ? 'Location took too long. Try again near a window or outside.' : 'Your device could not find its location. Turn on location and try again.');
+const when = (t) => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+if (tryIt('live')) {
+  const f = tryIt('live'), go = $('[data-go]', f), cp = $('[data-cp]', f), map = $('[data-map]', f), out = $('[data-out]', f), put = (k, v) => { $(`[data-l="${k}"]`, f).textContent = v; };
+  let id = null, last = '';
+  const stop = (t) => { navigator.geolocation.clearWatch(id); id = null; go.textContent = 'Start live location'; out.textContent = t; };
+  go.onclick = () => {
+    if (!navigator.geolocation) { out.textContent = 'This browser has no location support.'; return; }
+    if (id !== null) { stop('Stopped. This is the last position.'); return; }
+    last = ''; go.textContent = 'Stop'; out.textContent = 'Waiting for your location.';
+    id = navigator.geolocation.watchPosition(({ coords: c, timestamp }) => {
+      last = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`;
+      put('lat', c.latitude.toFixed(6)); put('lon', c.longitude.toFixed(6)); put('acc', `within ${Math.round(c.accuracy)} m`);
+      put('spd', c.speed === null || Number.isNaN(c.speed) ? 'Not moving or not known' : `${Math.round(c.speed * 3.6)} km/h`); put('at', when(timestamp));
+      map.href = `https://www.openstreetmap.org/?mlat=${c.latitude.toFixed(6)}&mlon=${c.longitude.toFixed(6)}#map=16/${c.latitude.toFixed(6)}/${c.longitude.toFixed(6)}`;
+      map.hidden = cp.hidden = false; out.textContent = 'Live. It updates when you move.';
+    }, (e) => { if (e.code === 1 || !last) stop(geoFail(e)); else out.textContent = 'Signal lost for a moment. Still trying.'; }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  };
+  cp.onclick = () => copy(cp, last);
+}
+if (tryIt('geo')) {
+  const f = tryIt('geo'), cv = $('canvas', f), dl = $('[data-dl]', f), out = $('[data-out]', f);
+  let turn = 0;
+  $('input', f).onchange = async (e) => {
+    const file = e.target.files[0], mine = ++turn;
+    if (!file) return;
+    cv.hidden = dl.hidden = true;
+    if (!navigator.geolocation) { out.textContent = 'This browser has no location support.'; return; }
+    out.textContent = 'Finding your location.';
+    let img, pos;
+    try { img = await createImageBitmap(file); } catch { out.textContent = 'This photo could not be opened. Try a JPG or PNG.'; return; }
+    try { pos = await new Promise((y, n) => navigator.geolocation.getCurrentPosition(y, n, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 })); } catch (x) { if (mine === turn) out.textContent = geoFail(x); return; }
+    if (mine !== turn) return;
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), w = cv.width = Math.round(img.width * k), h = cv.height = Math.round(img.height * k), c = cv.getContext('2d'), p = pos.coords;
+    const css = getComputedStyle(document.documentElement), size = Math.max(11, Math.round(w / 30)), rows = [`Latitude ${p.latitude.toFixed(6)}, longitude ${p.longitude.toFixed(6)}`, when(pos.timestamp), `Accuracy within ${Math.round(p.accuracy)} m`];
+    c.drawImage(img, 0, 0, w, h);
+    const band = size * 1.5 * rows.length + size * 1.4;
+    c.globalAlpha = 0.86; c.fillStyle = css.getPropertyValue('--color-graphite').trim(); c.fillRect(0, h - band, w, band); c.globalAlpha = 1;
+    c.fillStyle = css.getPropertyValue('--color-graphite-ink').trim(); c.font = `500 ${size}px "IBM Plex Sans", sans-serif`; c.textBaseline = 'top';
+    rows.forEach((t, i) => c.fillText(t, size, h - band + size * 0.8 + i * size * 1.5, w - size * 2));
+    cv.hidden = dl.hidden = false; out.textContent = 'Ready. The location is stamped on the photo.';
+  };
+  dl.onclick = () => cv.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'geotag-photo.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }, 'image/jpeg', 0.9);
+}
+
 /* Contact form: opens the email app with the message written */
 const check = (form, err) => {
   const bad = $$('[required]', form).filter((i) => { const no = !i.value.trim() || !i.checkValidity(); i.toggleAttribute('aria-invalid', no); return no; });
